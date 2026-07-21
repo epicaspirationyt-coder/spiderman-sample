@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>40th Birthday Exclusive Celebration</title>
+
+    <!-- Royal Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- GSAP Animation Engine & Confetti -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --gold-primary: #D4AF37;
+            --gold-light: #FFF099;
+            --gold-gradient: linear-gradient(135deg, #BF953F, #FCF6BA, #B38728, #AA771C);
+            --text-main: #FFFFFF;
+            --text-muted: #B3B3B3;
+            --font-royal: 'Cinzel', serif;
+            --font-body: 'Montserrat', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Particle Canvas Background */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .gold-text {
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        /* Floating Controls Header */
+        .header-controls {
+            position: fixed;
+            top: 25px;
+            left: 0;
+            width: 100%;
+            padding: 0 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .control-btn {
+            pointer-events: auto;
+            background: rgba(20, 20, 20, 0.7);
+            border: 1px solid var(--gold-primary);
+            color: var(--gold-primary);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
+        }
+
+        /* Side Navigation Drawer */
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: -320px;
+            width: 300px;
+            height: 100%;
+            background: rgba(12, 12, 14, 0.92);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(212, 175, 55, 0.3);
+            z-index: 200;
+            padding: 3rem 2rem;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.4s ease;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.8);
+        }
+
+        .side-menu.active { left: 0; }
+
+        .close-menu-btn {
+            align-self: flex-end;
+            background: transparent;
+            border: none;
+            color: var(--gold-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-bottom: 2rem;
+        }
+
+        .menu-title {
+            font-family: var(--font-royal);
+            font-size: 1.2rem;
+            color: var(--gold-light);
+            margin-bottom: 2rem;
+            letter-spacing: 2px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            padding-bottom: 10px;
+        }
+
+        .menu-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .menu-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 1rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-links a i { color: var(--gold-primary); width: 20px; }
+        .menu-links a:hover { color: var(--gold-light); transform: translateX(8px); }
+
+        /* Section Layouts */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 4rem 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-subtitle {
+            font-size: 0.9rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--gold-primary);
+            margin-bottom: 1.2rem;
+        }
+
+        .hero-title {
+            font-family: var(--font-royal);
+            font-size: clamp(2.8rem, 7vw, 5.8rem);
+            font-weight: 900;
+            line-height: 1.15;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1.2rem;
+            text-shadow: 0 0 25px rgba(212, 175, 55, 0.25);
+        }
+
+        .gold-divider {
+            width: 150px;
+            height: 2px;
+            background: var(--gold-gradient);
+            margin: 1.5rem auto;
+            position: relative;
+        }
+
+        .gold-divider::after {
+            content: "◆";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--gold-primary);
+            background: var(--bg-dark);
+            padding: 0 8px;
+            font-size: 10px;
+        }
+
+        .event-badge {
+            background: rgba(22, 22, 26, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            padding: 1.2rem 2.5rem;
+            border-radius: 50px;
+            margin-top: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(212, 175, 55, 0.1);
+        }
+
+        .badge-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--gold-light);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 25px;
+            color: var(--gold-primary);
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        /* Countdown Section */
+        .countdown-title { font-family: var(--font-royal); font-size: 2.2rem; margin-bottom: 2rem; }
+
+        .countdown-glass {
+            background: rgba(18, 18, 20, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(212, 175, 55, 0.05);
+            padding: 3rem 2.5rem;
+            border-radius: 24px;
+            display: flex;
+            gap: 2rem;
+        }
+
+        .time-card { display: flex; flex-direction: column; align-items: center; min-width: 90px; }
+        .time-card span {
+            font-family: var(--font-royal);
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+        }
+        .time-card p { font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--text-muted); margin-top: 0.5rem; }
+
+        /* Dynamic Itinerary Section */
+        .guest-view-content { width: 100%; max-width: 850px; margin-top: 1.5rem; }
+        .view-pane { display: none; animation: fadeIn 0.6s ease-in-out forwards; }
+        .view-pane.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .itinerary-card {
+            background: rgba(18, 18, 22, 0.75);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            text-align: left;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            transition: all 0.3s ease;
+        }
+
+        .itinerary-card:hover { border-color: var(--gold-primary); box-shadow: 0 12px 35px rgba(212, 175, 55, 0.2); }
+
+        .itinerary-date {
+            font-family: var(--font-royal);
+            font-size: 1.2rem;
+            color: var(--gold-light);
+            margin-bottom: 1rem;
+            border-bottom: 1px dashed rgba(212, 175, 55, 0.3);
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .event-row { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 1rem; }
+        .event-time { min-width: 100px; font-size: 0.85rem; font-weight: 600; color: var(--gold-primary); letter-spacing: 1px; }
+        .event-details h4 { font-family: var(--font-royal); color: #fff; font-size: 1rem; margin-bottom: 4px; }
+        .event-details p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+
+        /* Calendar Sync Section */
+        .calendar-section-card {
+            background: rgba(18, 18, 22, 0.85);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            max-width: 700px;
+            width: 100%;
+            margin-top: 2rem;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(212, 175, 55, 0.08);
+        }
+
+        .calendar-icon-head { font-size: 2.8rem; color: var(--gold-primary); margin-bottom: 1rem; filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.5)); }
+
+        .calendar-options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 2rem;
+        }
+
+        .cal-btn {
+            background: rgba(25, 25, 30, 0.9);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            padding: 14px 18px;
+            border-radius: 12px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .cal-btn:hover {
+            background: var(--gold-gradient);
+            color: #000;
+            border-color: var(--gold-light);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Cake Cutting Section */
+        .cake-section-title { font-family: var(--font-royal); font-size: 2.2rem; margin-bottom: 0.8rem; }
+        .cake-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 2rem auto 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .cake-img, .slice-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 20px;
+            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.8));
+            transition: all 0.6s ease;
+            pointer-events: none;
+        }
+
+        .slice-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: popup 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.27) forwards;
+        }
+
+        @keyframes popup {
+            0% { opacity: 0; transform: scale(0.5) translateY(30px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .cut-btn-wrapper {
+            width: 290px;
+            height: 55px;
+            background: rgba(20, 20, 24, 0.85);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            border-radius: 30px;
+            position: relative;
+            margin: 1rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 5px 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cut-btn-wrapper:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
+            border-color: var(--gold-light);
+        }
+
+        .cut-btn-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--gold-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-size: 1.1rem;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.6);
+        }
+
+        .cut-btn-text { font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-light); font-weight: 600; }
+
+        /* Gallery Styles */
+        .gallery-title { font-family: var(--font-royal); font-size: 2.2rem; margin-bottom: 0.5rem; }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1100px;
+            margin-top: 2rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            height: 260px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+            background: #111;
+            transition: all 0.4s ease;
+            will-change: transform, opacity;
+        }
+
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+        .gallery-item:hover { transform: translateY(-8px) !important; border-color: var(--gold-primary); box-shadow: 0 15px 35px rgba(212, 175, 55, 0.3); }
+        .gallery-item:hover img { transform: scale(1.1); }
+
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%);
+            display: flex;
+            align-items: flex-end;
+            padding: 1.2rem;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+        .gallery-caption { font-family: var(--font-royal); color: var(--gold-light); font-size: 0.95rem; letter-spacing: 1px; text-align: left; }
+
+        /* Venue Styles */
+        .venue-title { font-family: var(--font-royal); font-size: 2.2rem; margin-bottom: 0.5rem; }
+        .venue-container { display: flex; flex-direction: column; gap: 2rem; width: 100%; max-width: 1100px; margin-top: 2.5rem; }
+
+        @media (min-width: 850px) {
+            .venue-container { flex-direction: row; align-items: stretch; }
+        }
+
+        .venue-card {
+            flex: 1;
+            background: rgba(18, 18, 22, 0.8);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            text-align: left;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .venue-name { font-family: var(--font-royal); font-size: 1.8rem; color: var(--gold-light); margin-bottom: 0.5rem; line-height: 1.2; }
+        .venue-subtitle { font-size: 0.85rem; letter-spacing: 2px; color: var(--gold-primary); text-transform: uppercase; margin-bottom: 1.5rem; }
+        .venue-info-list { display: flex; flex-direction: column; gap: 1.2rem; margin-bottom: 2rem; }
+        .venue-info-item { display: flex; align-items: flex-start; gap: 15px; color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
+        .venue-info-item i { color: var(--gold-primary); font-size: 1.2rem; margin-top: 3px; width: 20px; }
+
+        .venue-map-box {
+            flex: 1.2;
+            min-height: 400px;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.9), 0 0 20px rgba(212, 175, 55, 0.15);
+            position: relative;
+        }
+
+        .venue-map-box iframe {
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+            border: none;
+            filter: grayscale(80%) invert(90%) contrast(100%);
+            transition: filter 0.5s ease;
+        }
+
+        .venue-map-box:hover iframe { filter: grayscale(10%) invert(0%) contrast(100%); }
+
+        .btn-directions {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 28px;
+            background: var(--gold-gradient);
+            color: #000;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border-radius: 30px;
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.35);
+            transition: all 0.3s ease;
+            width: max-content;
+        }
+
+        .btn-directions:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(212, 175, 55, 0.6); }
+
+        /* --- ROYAL RSVP SECTION (FLIP CARD ANIMATION) --- */
+        .rsvp-container-3d {
+            perspective: 1200px;
+            width: 100%;
+            max-width: 650px;
+            margin-top: 2rem;
+        }
+
+        .rsvp-card-inner {
+            position: relative;
+            width: 100%;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+
+        .rsvp-card-inner.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .rsvp-front, .rsvp-back {
+            width: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            background: rgba(18, 18, 22, 0.9);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 24px;
+            padding: 3rem 2.5rem;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8), inset 0 0 15px rgba(212, 175, 55, 0.05);
+            text-align: left;
+        }
+
+        .rsvp-back {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            transform: rotateY(180deg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 1.4rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--gold-light);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(10, 10, 12, 0.8);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: #fff;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+
+        select.form-input {
+            appearance: none;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23D4AF37'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.2rem;
+        }
+
+        .rsvp-submit-btn {
+            width: 100%;
+            background: var(--gold-gradient);
+            border: none;
+            color: #000;
+            padding: 16px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .rsvp-submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(212, 175, 55, 0.5);
+        }
+
+        .thankyou-icon {
+            font-size: 3.5rem;
+            color: var(--gold-primary);
+            margin-bottom: 1.2rem;
+            filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.6));
+        }
+
+        .reveal { will-change: transform, opacity; }
+    </style>
+</head>
+<body>
+
+    <!-- Particle Background Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Main Background Song (Song 1) -->
+    <audio id="bg-music" loop>
+        <source src="https://www.dropbox.com/scl/fi/4cxkq3zku63iwrqtkop54/happy_birthday_music.mp3?rlkey=nrxu0fi1pumoswd16o6er9t31&st=nc1ureuc&raw=1" type="audio/mpeg">
+    </audio>
+
+    <!-- Special RSVP Section Song (Song 2) -->
+    <audio id="rsvp-music" loop>
+        <source src="https://www.dropbox.com/scl/fi/v7gs4y84sugkg0cwe962q/absolutesound-birthday-music-birthday-561047.mp3?rlkey=nbcko4wbsx529hctbtvysmifz&st=ywl3wfkt&raw=1" type="audio/mpeg">
+    </audio>
+
+    <!-- Header Controls -->
+    <div class="header-controls">
+        <div class="control-btn" onclick="toggleMenu()">
+            <i class="fa-solid fa-bars" id="menu-icon"></i>
+        </div>
+        <div class="control-btn" onclick="toggleAudio()">
+            <i class="fa-solid fa-music" id="audio-icon"></i>
+        </div>
+    </div>
+
+    <!-- Side Menu Drawer -->
+    <div class="side-menu" id="side-menu">
+        <button class="close-menu-btn" onclick="toggleMenu()"><i class="fa-solid fa-xmark"></i></button>
+        <div class="menu-title"><span class="gold-text">Navigation</span></div>
+        <ul class="menu-links">
+            <li><a href="#hero" onclick="toggleMenu()"><i class="fa-solid fa-crown"></i> Invitation</a></li>
+            <li><a href="#countdown" onclick="toggleMenu()"><i class="fa-solid fa-stopwatch"></i> Countdown</a></li>
+            <li><a href="#invitation-views" onclick="toggleMenu()"><i class="fa-solid fa-calendar-check"></i> Event Schedule</a></li>
+            <li><a href="#add-to-calendar" onclick="toggleMenu()"><i class="fa-solid fa-calendar-plus"></i> Save To Calendar</a></li>
+            <li><a href="#cake-cutting" onclick="toggleMenu()"><i class="fa-solid fa-cake-candles"></i> Cake Cutting</a></li>
+            <li><a href="#gallery" onclick="toggleMenu()"><i class="fa-solid fa-images"></i> Gallery</a></li>
+            <li><a href="#venue" onclick="toggleMenu()"><i class="fa-solid fa-location-dot"></i> Venue & Map</a></li>
+            <li><a href="#rsvp" onclick="toggleMenu()"><i class="fa-solid fa-envelope-open-text"></i> RSVP</a></li>
+        </ul>
+    </div>
+
+    <!-- 1ST SECTION: Hero -->
+    <section class="hero-section" id="hero">
+        <p class="hero-subtitle reveal">You Are Cordially Invited</p>
+        <h1 class="hero-title reveal"><span class="gold-text">Ahmad's</span><br>40th Birthday</h1>
+        
+        <div class="gold-divider reveal"></div>
+
+        <p class="reveal" style="color: var(--text-muted); max-width: 520px; font-weight: 300; letter-spacing: 1px; font-size: 0.95rem;">
+            A night of supreme elegance, fine dining, live orchestra, and unforgettable memories.
+        </p>
+
+        <div class="event-badge reveal">
+            <div class="badge-item"><i class="fa-solid fa-calendar-days" style="color: var(--gold-primary);"></i> OCT 10, 2026</div>
+            <div style="color: var(--gold-primary); opacity: 0.5;">|</div>
+            <div class="badge-item"><i class="fa-solid fa-location-dot" style="color: var(--gold-primary);"></i> RETREAT by The Gathering Spot</div>
+        </div>
+
+        <div class="scroll-indicator" id="scroll-text">
+            Scroll to Reveal <br> <i class="fa-solid fa-chevron-down" style="margin-top: 8px;"></i>
+        </div>
+    </section>
+
+    <!-- 2ND SECTION: Countdown -->
+    <section class="countdown-section" id="countdown">
+        <h2 class="countdown-title reveal">The <span class="gold-text">Countdown</span> Begins</h2>
+        <div class="countdown-glass reveal">
+            <div class="time-card"><span id="days">00</span><p>Days</p></div>
+            <div class="time-card"><span id="hours">00</span><p>Hours</p></div>
+            <div class="time-card"><span id="mins">00</span><p>Mins</p></div>
+            <div class="time-card"><span id="secs">00</span><p>Secs</p></div>
+        </div>
+    </section>
+
+    <!-- 3RD SECTION: DYNAMIC ITINERARY VIEW -->
+    <section class="details-section" id="invitation-views">
+        <p class="hero-subtitle reveal">Personalized Itinerary</p>
+        <h2 class="countdown-title reveal">Event <span class="gold-text">Schedule</span></h2>
+        <div class="gold-divider reveal"></div>
+
+        <div class="guest-view-content reveal">
+            <!-- VIEW 1: Main Event Only -->
+            <div id="view-main" class="view-pane">
+                <div class="itinerary-card">
+                    <div class="itinerary-date">
+                        <span><i class="fa-solid fa-crown" style="color: var(--gold-primary);"></i> Saturday, October 10, 2026</span>
+                        <span style="font-size: 0.8rem; color: var(--gold-primary);">MAIN EVENT</span>
+                    </div>
+                    <div class="event-row">
+                        <div class="event-time">08:00 PM</div>
+                        <div class="event-details">
+                            <h4>The 40th Birthday Celebration Gala</h4>
+                            <p>Grand Reception, Toast, Live Music Performance, and Dinner at RETREAT by The Gathering Spot.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 2: Full Weekend Itinerary -->
+            <div id="view-weekend" class="view-pane">
+                <div class="itinerary-card">
+                    <div class="itinerary-date">
+                        <span><i class="fa-solid fa-glass-cheers" style="color: var(--gold-primary);"></i> Friday, October 9, 2026</span>
+                        <span style="font-size: 0.8rem; color: var(--gold-primary);">DAY 1</span>
+                    </div>
+                    <div class="event-row">
+                        <div class="event-time">07:00 PM</div>
+                        <div class="event-details">
+                            <h4>Welcome Drinks & Lounge Night</h4>
+                            <p>An intimate kickoff evening with cocktails and light refreshments for out-of-town guests.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="itinerary-card">
+                    <div class="itinerary-date">
+                        <span><i class="fa-solid fa-crown" style="color: var(--gold-primary);"></i> Saturday, October 10, 2026</span>
+                        <span style="font-size: 0.8rem; color: var(--gold-primary);">DAY 2</span>
+                    </div>
+                    <div class="event-row">
+                        <div class="event-time">08:00 PM</div>
+                        <div class="event-details">
+                            <h4>The 40th Birthday Celebration Dinner</h4>
+                            <p>Gala Reception, Champagne Toast, Live Orchestra, Dinner, and Cake Cutting Ceremony.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="itinerary-card">
+                    <div class="itinerary-date">
+                        <span><i class="fa-solid fa-mug-hot" style="color: var(--gold-primary);"></i> Sunday, October 11, 2026</span>
+                        <span style="font-size: 0.8rem; color: var(--gold-primary);">DAY 3</span>
+                    </div>
+                    <div class="event-row">
+                        <div class="event-time">11:00 AM</div>
+                        <div class="event-details">
+                            <h4>Farewell Brunch</h4>
+                            <p>A relaxed Sunday morning brunch to conclude the celebration weekend before departure.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 3: Full Itinerary (excluding Dinner events) -->
+            <div id="view-no-dinner" class="view-pane">
+                <div class="itinerary-card">
+                    <div class="itinerary-date">
+                        <span><i class="fa-solid fa-glass-cheers" style="color: var(--gold-primary);"></i> Friday, October 9, 2026</span>
+                        <span style="font-size: 0.8rem; color: var(--gold-primary);">WELCOME</span>
+                    </div>
+                    <div class="event-row">
+                        <div class="event-time">07:00 PM</div>
+                        <div class="event-details">
+                            <h4>Welcome Cocktails & Social Gathering</h4>
+                            <p>Casual evening drinks, background ambient music, and meeting friends.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="itinerary-card">
+                    <div class="itinerary-date">
+                        <span><i class="fa-solid fa-cake-candles" style="color: var(--gold-primary);"></i> Saturday, October 10, 2026</span>
+                        <span style="font-size: 0.8rem; color: var(--gold-primary);">RECEPTION</span>
+                    </div>
+                    <div class="event-row">
+                        <div class="event-time">08:00 PM</div>
+                        <div class="event-details">
+                            <h4>Gala Reception & Cake Ceremony</h4>
+                            <p>Welcome drinks, speeches, live entertainment, and cake cutting celebration.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="itinerary-card">
+                    <div class="itinerary-date">
+                        <span><i class="fa-solid fa-mug-hot" style="color: var(--gold-primary);"></i> Sunday, October 11, 2026</span>
+                        <span style="font-size: 0.8rem; color: var(--gold-primary);">BRUNCH</span>
+                    </div>
+                    <div class="event-row">
+                        <div class="event-time">11:00 AM</div>
+                        <div class="event-details">
+                            <h4>Farewell Morning Brunch</h4>
+                            <p>Relaxed morning coffee, brunch buffet, and wrap-up social hours.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4TH SECTION: ADD TO CALENDAR -->
+    <section id="add-to-calendar">
+        <p class="hero-subtitle reveal">Don't Miss The Moment</p>
+        <h2 class="countdown-title reveal">Save To <span class="gold-text">Calendar</span></h2>
+        <div class="gold-divider reveal"></div>
+
+        <div class="calendar-section-card reveal">
+            <div class="calendar-icon-head">
+                <i class="fa-solid fa-calendar-circle-plus"></i>
+            </div>
+            <h3 style="font-family: var(--font-royal); font-size: 1.5rem; color: var(--gold-light); margin-bottom: 8px;">Ahmad's 40th Birthday Gala</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; max-width: 500px; margin: 0 auto;">
+                Set an automatic reminder on your favorite calendar so you don't miss this grand celebration!
+            </p>
+
+            <div class="calendar-options-grid">
+                <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Ahmad%27s+40th+Birthday+Gala&dates=20261010T200000/20261011T010000&details=Join+us+for+a+night+of+supreme+elegance%2C+fine+dining%2C+and+celebration%21&location=RETREAT+by+The+Gathering+Spot%2C+1115+Howell+Mill+Rd+NW%2C+Atlanta%2C+GA+30318" target="_blank" class="cal-btn">
+                    <i class="fa-brands fa-google"></i> Google Calendar
+                </a>
+
+                <button onclick="downloadIcsFile()" class="cal-btn">
+                    <i class="fa-brands fa-apple"></i> Apple / iCal
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5TH SECTION: Cake Cutting -->
+    <section class="cake-section" id="cake-cutting">
+        <h2 class="cake-section-title reveal">Make A <span class="gold-text">Wish & Cut</span> The Cake</h2>
+        <p class="reveal" style="color: var(--text-muted); font-size: 0.85rem; letter-spacing: 1px; margin-bottom: 10px;">Click to cut the cake and celebrate!</p>
+
+        <div class="cake-container reveal" onclick="triggerCakeCut()">
+            <img src="https://i.postimg.cc/sfHntmnN/1777615753205.jpg" id="full-cake" class="cake-img" alt="Birthday Cake">
+
+            <div class="slice-container" id="slice-box">
+                <img src="https://i.postimg.cc/4NqN1wyR/IMG-20260501-WA0000.jpg" class="slice-img" alt="Cake Slice">
+                <h3 style="font-family: var(--font-royal); color: var(--gold-light); margin-top: 1rem; font-size: 1.4rem;">Delicious Celebration! 🎉</h3>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 5px;">Here is your first slice of sweetness!</p>
+            </div>
+        </div>
+
+        <div class="cut-btn-wrapper reveal" id="cut-button" onclick="triggerCakeCut()">
+            <div class="cut-btn-icon">
+                <i class="fa-solid fa-utensils"></i>
+            </div>
+            <span class="cut-btn-text">Click To Cut Cake ➔</span>
+        </div>
+    </section>
+
+    <!-- 6TH SECTION: Gallery -->
+    <section class="gallery-section" id="gallery">
+        <h2 class="gallery-title reveal">Memorable <span class="gold-text">Moments</span></h2>
+        <p class="reveal" style="color: var(--text-muted); font-size: 0.85rem; letter-spacing: 1px;">A glimpse into a life of success and celebration.</p>
+
+        <div class="gallery-grid">
+            <div class="gallery-item gallery-card">
+                <img src="https://picsum.photos/id/1025/600/600" alt="Portrait">
+                <div class="gallery-overlay"><div class="gallery-caption">Elegance & Style</div></div>
+            </div>
+            <div class="gallery-item gallery-card">
+                <img src="https://picsum.photos/id/1012/600/600" alt="Celebration">
+                <div class="gallery-overlay"><div class="gallery-caption">Grand Celebrations</div></div>
+            </div>
+            <div class="gallery-item gallery-card">
+                <img src="https://picsum.photos/id/1062/600/600" alt="Party Theme">
+                <div class="gallery-overlay"><div class="gallery-caption">Luxury Vibe</div></div>
+            </div>
+            <div class="gallery-item gallery-card">
+                <img src="https://picsum.photos/id/1005/600/600" alt="Life Moments">
+                <div class="gallery-overlay"><div class="gallery-caption">Cherished Memories</div></div>
+            </div>
+            <div class="gallery-item gallery-card">
+                <img src="https://picsum.photos/id/1027/600/600" alt="Gala Event">
+                <div class="gallery-overlay"><div class="gallery-caption">Golden Evening</div></div>
+            </div>
+            <div class="gallery-item gallery-card">
+                <img src="https://picsum.photos/id/64/600/600" alt="Night Vibe">
+                <div class="gallery-overlay"><div class="gallery-caption">Night of Harmony</div></div>
+            </div>
+            <div class="gallery-item gallery-card">
+                <img src="https://picsum.photos/id/338/600/600" alt="Royal Setup">
+                <div class="gallery-overlay"><div class="gallery-caption">The Royal Setup</div></div>
+            </div>
+            <div class="gallery-item gallery-card">
+                <img src="https://picsum.photos/id/342/600/600" alt="Gentleman">
+                <div class="gallery-overlay"><div class="gallery-caption">Ahmad's Journey</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7TH SECTION: Luxury Venue & Map -->
+    <section class="venue-section" id="venue">
+        <p class="hero-subtitle reveal">Grand Location</p>
+        <h2 class="venue-title reveal">The <span class="gold-text">Venue</span></h2>
+        <div class="gold-divider reveal"></div>
+
+        <div class="venue-container">
+            <div class="venue-card reveal">
+                <div>
+                    <h3 class="venue-name">RETREAT</h3>
+                    <p class="venue-subtitle">by The Gathering Spot</p>
+                    
+                    <div class="venue-info-list">
+                        <div class="venue-info-item">
+                            <i class="fa-solid fa-map-pin"></i>
+                            <div>
+                                <strong>Address:</strong><br>
+                                1115 Howell Mill Rd NW,<br>
+                                Atlanta, GA 30318, United States
+                            </div>
+                        </div>
+
+                        <div class="venue-info-item">
+                            <i class="fa-solid fa-clock"></i>
+                            <div>
+                                <strong>Event Hours:</strong><br>
+                                Saturday, October 10, 2026 @ 8:00 PM EST
+                            </div>
+                        </div>
+
+                        <div class="venue-info-item">
+                            <i class="fa-solid fa-user-tie"></i>
+                            <div>
+                                <strong>Dress Code:</strong><br>
+                                Black Tie Optional / Royal Luxe
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="https://maps.app.goo.gl/pki9UxYMBZBpYYpy8" target="_blank" class="btn-directions">
+                    <i class="fa-solid fa-compass"></i> Get Directions
+                </a>
+            </div>
+
+            <div class="venue-map-box reveal">
+                <iframe src="https://maps.google.com/maps?q=1115%20Howell%20Mill%20Rd%20NW%2C%20Atlanta%2C%20GA%2030318&t=&z=15&ie=UTF8&iwloc=&output=embed" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8TH SECTION: ROYAL RSVP AT THE VERY END -->
+    <section id="rsvp">
+        <p class="hero-subtitle reveal">Are You Attending?</p>
+        <h2 class="countdown-title reveal">RSVP <span class="gold-text">Response</span></h2>
+        <div class="gold-divider reveal"></div>
+
+        <div class="rsvp-container-3d reveal">
+            <div class="rsvp-card-inner" id="rsvpCard">
+                <!-- FRONT FORM -->
+                <div class="rsvp-front">
+                    <form id="rsvpForm" action="https://formspree.io/f/mnjevvqn" method="POST" onsubmit="handleRSVPSubmit(event)">
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-user" style="color: var(--gold-primary);"></i> Full Name</label>
+                            <input type="text" name="name" class="form-input" placeholder="e.g. Lord Alexander" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-envelope" style="color: var(--gold-primary);"></i> Email Address</label>
+                            <input type="email" name="email" class="form-input" placeholder="e.g. alexander@royal.com" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-circle-check" style="color: var(--gold-primary);"></i> Attendance Status</label>
+                            <select name="attendance" class="form-input" required>
+                                <option value="Joyfully Accepts">Joyfully Accepts</option>
+                                <option value="Regretfully Declines">Regretfully Declines</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-users" style="color: var(--gold-primary);"></i> Total Guests (+1)</label>
+                            <select name="guests" class="form-input">
+                                <option value="1 Guest">1 Guest Only</option>
+                                <option value="2 Guests">2 Guests (Self + 1)</option>
+                                <option value="3 Guests">3 Guests</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-utensils" style="color: var(--gold-primary);"></i> Dietary Preference / Notes</label>
+                            <input type="text" name="dietary" class="form-input" placeholder="e.g. Vegetarian, Halal, Allergy, etc.">
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-comment-dots" style="color: var(--gold-primary);"></i> Warm Wish / Note</label>
+                            <textarea name="message" class="form-input" rows="3" placeholder="Write a special message for Ahmad..."></textarea>
+                        </div>
+
+                        <button type="submit" class="rsvp-submit-btn">
+                            Confirm RSVP <i class="fa-solid fa-paper-plane" style="margin-left: 8px;"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- BACK THANK YOU CARD -->
+                <div class="rsvp-back">
+                    <div class="thankyou-icon">
+                        <i class="fa-solid fa-gem"></i>
+                    </div>
+                    <h3 style="font-family: var(--font-royal); font-size: 2rem; color: var(--gold-light); margin-bottom: 12px;">RSVP Received!</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 450px; line-height: 1.6; margin-bottom: 1.5rem;">
+                        Thank you for honoring us with your response. We look forward to creating unforgettable memories together at <strong style="color: var(--gold-primary);">Ahmad's 40th Birthday Gala</strong>.
+                    </p>
+                    <div class="gold-divider" style="margin: 1rem auto;"></div>
+                    <p style="font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-primary);">A Formal Confirmation Has Been Dispatched</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // 1. Dynamic View Logic
+        document.addEventListener("DOMContentLoaded", () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const viewParam = urlParams.get('view'); 
+
+            let targetViewId = 'view-main'; 
+
+            if (viewParam === 'weekend') {
+                targetViewId = 'view-weekend';
+            } else if (viewParam === 'no-dinner') {
+                targetViewId = 'view-no-dinner';
+            } else if (viewParam === 'main') {
+                targetViewId = 'view-main';
+            }
+
+            document.querySelectorAll('.view-pane').forEach(pane => pane.classList.remove('active'));
+            const activePane = document.getElementById(targetViewId);
+            if(activePane) {
+                activePane.classList.add('active');
+            }
+        });
+
+        // 2. Side Menu Toggle
+        const sideMenu = document.getElementById('side-menu');
+        function toggleMenu() {
+            sideMenu.classList.toggle('active');
+        }
+
+        // 3. Canvas Particles
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedY = Math.random() * 0.4 + 0.1;
+                this.opacity = Math.random() * 0.7 + 0.2;
+            }
+            update() {
+                this.y -= this.speedY;
+                if (this.y < 0) {
+                    this.y = canvas.height;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 75; i++) particles.push(new Particle());
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 4. Audio Controller Logic (Dual Track)
+        const mainMusic = document.getElementById('bg-music');
+        const rsvpMusic = document.getElementById('rsvp-music');
+        const rsvpSection = document.getElementById('rsvp');
+        let isMusicAllowed = false;
+
+        function toggleAudio() {
+            const audioIcon = document.getElementById('audio-icon');
+            if (!isMusicAllowed) {
+                isMusicAllowed = true;
+                if (audioIcon) audioIcon.className = 'fa-solid fa-volume-high';
+                checkAndPlayMusic();
+            } else {
+                isMusicAllowed = false;
+                if (audioIcon) audioIcon.className = 'fa-solid fa-music';
+                mainMusic.pause();
+                rsvpMusic.pause();
+            }
+        }
+
+        function checkAndPlayMusic() {
+            if (!isMusicAllowed || !rsvpSection) return;
+
+            const rsvpRect = rsvpSection.getBoundingClientRect();
+            const windowHeight = window.innerHeight;
+
+            const isRsvpInView = (rsvpRect.top < windowHeight * 0.6 && rsvpRect.bottom > 0);
+
+            if (isRsvpInView) {
+                if (rsvpMusic.paused) {
+                    mainMusic.pause();
+                    rsvpMusic.play().catch(err => console.log("Audio Error:", err));
+                }
+            } else {
+                if (mainMusic.paused) {
+                    rsvpMusic.pause();
+                    mainMusic.play().catch(err => console.log("Audio Error:", err));
+                }
+            }
+        }
+
+        window.addEventListener('scroll', checkAndPlayMusic);
+
+        // 5. Dynamic Scroll Text Hide
+        const scrollText = document.getElementById('scroll-text');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                scrollText.style.opacity = '0';
+                scrollText.style.transform = 'translateY(15px)';
+            } else {
+                scrollText.style.opacity = '1';
+                scrollText.style.transform = 'translateY(0)';
+            }
+        });
+
+        // 6. GSAP Scroll Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.utils.toArray(".reveal").forEach(item => {
+            gsap.fromTo(item, 
+                { opacity: 0, y: 40 }, 
+                { 
+                    opacity: 1, 
+                    y: 0, 
+                    duration: 1, 
+                    ease: "power2.out", 
+                    scrollTrigger: { 
+                        trigger: item, 
+                        start: "top 90%",
+                        toggleActions: "play none none none"
+                    } 
+                }
+            );
+        });
+
+        gsap.fromTo(".gallery-card", 
+            { opacity: 0, y: 50 }, 
+            { 
+                opacity: 1, 
+                y: 0, 
+                duration: 0.8, 
+                stagger: 0.12, 
+                ease: "power2.out", 
+                scrollTrigger: { 
+                    trigger: ".gallery-grid", 
+                    start: "top 88%" 
+                } 
+            }
+        );
+
+        // 7. Countdown Timer
+        const targetDate = new Date("2026-10-10T20:00:00-04:00").getTime();
+        setInterval(() => {
+            const diff = targetDate - new Date().getTime();
+            if (diff > 0) {
+                document.getElementById("days").innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+                document.getElementById("hours").innerText = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+                document.getElementById("mins").innerText = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+                document.getElementById("secs").innerText = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
+            } else {
+                document.getElementById("days").innerText = "00";
+                document.getElementById("hours").innerText = "00";
+                document.getElementById("mins").innerText = "00";
+                document.getElementById("secs").innerText = "00";
+            }
+        }, 1000);
+
+        // 8. Cake Cutting Logic
+        let isCut = false;
+        function triggerCakeCut() {
+            if (isCut) return;
+            isCut = true;
+
+            const fullCake = document.getElementById('full-cake');
+            const cutBtn = document.getElementById('cut-button');
+            const sliceBox = document.getElementById('slice-box');
+
+            confetti({
+                particleCount: 140,
+                spread: 90,
+                origin: { y: 0.6 },
+                colors: ['#D4AF37', '#FFF099', '#ffffff', '#e2b04f']
+            });
+
+            gsap.to([fullCake, cutBtn], {
+                opacity: 0,
+                scale: 0.8,
+                duration: 0.5,
+                onComplete: () => {
+                    fullCake.style.display = 'none';
+                    cutBtn.style.display = 'none';
+                    sliceBox.style.display = 'flex';
+                }
+            });
+        }
+
+        // 9. Apple / iCal (.ics) Generator & Downloader
+        function downloadIcsFile() {
+            const icsContent = 
+`BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ahmad 40th Birthday Gala//EN
+BEGIN:VEVENT
+SUMMARY:Ahmad's 40th Birthday Gala Celebration
+DESCRIPTION:Join us for a night of supreme elegance, fine dining, live orchestra, and celebration!
+LOCATION:RETREAT by The Gathering Spot, 1115 Howell Mill Rd NW, Atlanta, GA 30318
+DTSTART:20261010T200000Z
+DTEND:20261011T010000Z
+STATUS:CONFIRMED
+END:VEVENT
+END:VCALENDAR`;
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.setAttribute('download', 'Ahmad_40th_Birthday_Gala.ics');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 10. RSVP Form Submit with 3D Flip Animation & Confetti Trigger
+        function handleRSVPSubmit(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            const card = document.getElementById('rsvpCard');
+
+            // Formspree AJAX Submission
+            fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'Accept': 'application/json' }
+            }).catch(err => console.log('RSVP logged locally'));
+
+            // Trigger Card Flip Animation
+            card.classList.add('flipped');
+
+            // Royal Celebration Confetti Burst
+            confetti({
+                particleCount: 120,
+                spread: 80,
+                origin: { y: 0.7 },
+                colors: ['#D4AF37', '#FFF099', '#FFFFFF']
+            });
+        }
+    </script>
+</body>
+</html>
